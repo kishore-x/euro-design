@@ -37,7 +37,20 @@ const IC = {
 /* ---------- state ---------- */
 const LS='qualtech-inv-v3';
 const clone=o=>JSON.parse(JSON.stringify(o));
-function load(): InventoryState { try{ const r=localStorage.getItem(LS); if(r) return JSON.parse(r); }catch{} return clone(SEED); }
+/** Backfill the Material Transfer & Tracking records into state saved before the
+    Tracking module existed (server copy wins on load, so this runs until the first save). */
+function migrateInv(s: any): InventoryState {
+  if(s && (!Array.isArray(s.transfers) || !Array.isArray(s.requests) || !Array.isArray(s.receipts))){
+    s.requests = clone((SEED as any).requests||[]);
+    s.transfers = clone((SEED as any).transfers||[]);
+    s.receipts = clone((SEED as any).receipts||[]);
+    s.movements = s.movements || [];
+    const have = new Set(s.movements.map((m: any)=>m.id));
+    ((SEED as any).movements||[]).forEach((m: any)=>{ if(String(m.id||'').indexOf('TTM-')===0 && !have.has(m.id)) s.movements.push(clone(m)); });
+  }
+  return s as InventoryState;
+}
+function load(): InventoryState { try{ const r=localStorage.getItem(LS); if(r) return migrateInv(JSON.parse(r)); }catch{} return clone(SEED); }
 function save(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch{} syncPush(LS, state); }
 function resetData(){ state=clone(SEED); save(); }
 let state: InventoryState = load();
@@ -133,7 +146,8 @@ function renderView(){
   try{
     if(view==='dashboard'){ el.innerHTML=dashboardHTML(); return; }
     if(view==='action'){ el.innerHTML=actionCenterHTML(); return; }
-    if(view==='inventory'){ el.innerHTML=inventoryHTML(); bindInv(); return; }
+    if(view==='inventory'){ if(window.TT){ window.TT.render(el,'stock'); return; } el.innerHTML=inventoryHTML(); bindInv(); return; }
+    if(view==='tracking'){ if(window.TT){ window.TT.render(el,'transfers'); return; } el.innerHTML=placeholderHTML(view); return; }
     if(view==='jobcost'){ el.innerHTML=jobCostHTML(); return; }
     if(view==='projects'){ el.innerHTML=projectsHTML(); return; }
     if(view==='tenders'){ el.innerHTML=tenderHTML(); if(typeof bindTender==='function') bindTender(); return; }
@@ -973,7 +987,7 @@ function repInventory(){
   const totVal=state.items.reduce((s,it)=>s+state.locations.reduce((a,l)=>a+Math.max(0,onHand(it.code,l.id))*it.rate,0),0);
   const low=state.items.filter(it=>it.type!=='equipment'&&onHand(it.code,'WH-MAIN')>0&&onHand(it.code,'WH-MAIN')<=it.reorder).length;
   const resv=state.reservations.filter(r=>r.status==='active').length;
-  const transit=state.movements.filter(m=>m.type==='TRANSFER'&&m.to==='TRANSIT'&&!m.received).length;
+  const transit=state.movements.filter(m=>m.type==='TRANSFER'&&m.to==='TRANSIT'&&!m.received).length + (window.TT?window.TT.pendingReceipts():0);
   const byLoc=state.locations.map(l=>({name:l.name,v:state.items.reduce((s,it)=>s+Math.max(0,onHand(it.code,l.id))*it.rate,0)}));
   const max=Math.max(1,...byLoc.map(x=>x.v));
   return `<div class="loc-row" style="grid-template-columns:repeat(4,1fr)">${repKpi(money(totVal),'Total stock value')}${repKpi(low,'Low-stock materials',low?'#b45309':'var(--green)')}${repKpi(resv,'Active reservations')}${repKpi(transit,'In-transit transfers')}</div>
@@ -1442,6 +1456,14 @@ function collectAlerts(){
       if(cv && spent>cv) add('critical','Projects','Over budget — '+p.name, money(spent)+' spent vs '+money(cv)+' contract','jobcost');
     });
   }}catch{}
+  try{
+    // pending site receipts (dispatched, not yet confirmed) and pending requests
+    const pendRec=(state.transfers||[]).filter(t=>t.status==='PENDING'||t.status==='PARTIAL');
+    pendRec.forEach(t=>{ const to=(state.locations.find(l=>l.id===t.to)||{} as any).name||t.to;
+      add('warning','Tracking','Awaiting site receipt — '+t.id, (t.docType+'-'+t.docNo)+' · to '+to,'tracking'); });
+    (state.requests||[]).filter(r=>r.status==='PENDING').forEach(r=>{ const to=(state.locations.find(l=>l.id===r.site)||{} as any).name||r.site||'';
+      add(r.fromReceipt?'critical':'info','Tracking',(r.fromReceipt?'Replacement order to approve — ':'Material request to approve — ')+r.id, (r.requestedBy||'')+(to?(' · '+to):''),'tracking'); });
+  }catch{}
   const rank={critical:0,warning:1,info:2};
   return A.sort((a,b)=>rank[a.sev]-rank[b.sev]);
 }

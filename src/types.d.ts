@@ -37,18 +37,22 @@ interface Vendor {
   phone: string;
 }
 
-type MovementType = 'IN' | 'OUT' | 'TRANSFER' | 'CONSUME' | 'RESERVE';
+type MovementType = 'IN' | 'OUT' | 'TRANSFER' | 'CONSUME' | 'RESERVE'
+  // Material Transfer & Tracking module (store -> transit -> site)
+  | 'OPEN' | 'DISPATCH' | 'RECEIPT' | 'DAMAGE' | 'SHORT' | 'ADJUST' | 'PURCHASE';
 
 /** One line of the stock ledger. Balances are always computed from these. */
 interface Movement {
   id?: string;
   date?: string;
   time?: string;
+  /** actual transaction date (user-entered); falls back to `date` */
+  txnDate?: string;
   code: string;
   qty: number;
-  /** location id, or OPENING / VENDOR / TRANSIT */
+  /** location id, or OPENING / VENDOR / TRANSIT / DAMAGED / LOSS / PURCHASE */
   from: string;
-  /** location id, or CONSUMED / OUT / TRANSIT */
+  /** location id, or CONSUMED / OUT / TRANSIT / DAMAGED / LOSS */
   to: string;
   type: MovementType | string;
   ref?: string;
@@ -60,6 +64,32 @@ interface Movement {
   fromLoc?: string;
   received?: boolean;
   activity?: string;
+}
+
+/* ---------- Material Transfer & Tracking (Tracking module) ----------
+   Prefixed `Tt` to avoid collision with Procurement's MaterialRequest etc. */
+type TtDocType = 'DC' | 'MTN';
+type TtStatus = 'DRAFT' | 'PENDING' | 'PARTIAL' | 'RECEIVED' | 'CLOSED' | 'CANCELLED';
+type TtReqStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+interface TtTransferItem { code: string; qty: number; remarks?: string; }
+interface TtTransfer {
+  id: string; docType: TtDocType; docNo: string; txnDate: string;
+  from: string; to: string; remarks?: string; status: TtStatus;
+  items: TtTransferItem[]; createdBy: string; createdAt: string;
+  dispatchedBy?: string; dispatchedAt?: string;
+}
+interface TtReceiptItem { code: string; accepted: number; damaged: number; short: number; remarks?: string; }
+interface TtReceipt {
+  id: string; transferId: string; receiptNo: string; receivedBy: string;
+  txnDate: string; confirmedAt: string; remarks?: string; items: TtReceiptItem[];
+}
+interface TtReqItem { code: string; qty: number; approvedQty?: number; }
+interface TtRequest {
+  id: string; requestedBy: string; txnDate: string; remarks?: string;
+  status: TtReqStatus; items: TtReqItem[]; createdAt: string;
+  site?: string; reviewedBy?: string; reviewedAt?: string; reviewNote?: string;
+  transferId?: string; fromReceipt?: string; fromTransfer?: string;
 }
 
 interface Reservation {
@@ -93,6 +123,10 @@ interface InventoryState {
   items: Item[];
   locations: StockLocation[];
   vendors: Vendor[];
+  /* Material Transfer & Tracking module */
+  requests?: TtRequest[];
+  transfers?: TtTransfer[];
+  receipts?: TtReceipt[];
 }
 
 /* ---------- Job cost (JCR / JCL) ---------- */
@@ -432,4 +466,6 @@ interface Window {
   _rateRecs?: any[];
   /** set by sync.ts: it starts the app itself once all scripts load */
   qtDeferBoot?: boolean;
+  /** Material Transfer & Tracking module (src/transfer.ts) */
+  TT?: any;
 }

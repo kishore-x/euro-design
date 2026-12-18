@@ -174,11 +174,83 @@ const PURCHASE_ORDERS = [
   { id:'PO-2026-043', date:'2026-10-18', vendorId:'V-03', status:'Draft',    deliverTo:'ST-ASHOK',lines:[{code:'RMC-030', qty:60,   rate:5900}] },
 ];
 
+/* ============================================================
+   Material Transfer & Tracking — demo seed
+   Store (WH-MAIN) dispatches to sites; site confirms receipt.
+   Movements are generated from the transfer/receipt definitions
+   so the ledger (onHand) always reconciles with the documents.
+   ============================================================ */
+function buildTransferSeed(){
+  const requests: TtRequest[] = [];
+  const transfers: TtTransfer[] = [];
+  const receipts: TtReceipt[] = [];
+  const movements: Movement[] = [];
+  let mvn = 2000;
+  const mv = (o: Partial<Movement>): void => {
+    const d = (o.txnDate as string) || '2026-12-10';
+    movements.push({ id:'TTM-'+(++mvn), date:d, time:(o.time as string)||'10:00', txnDate:d,
+      code:o.code!, qty:o.qty!, from:o.from!, to:o.to!, type:o.type as string, ref:o.ref||'', person:o.person||'R. Suresh' });
+  };
+
+  // 1) REQ-0001 -> TR-0001 (DC-501) -> fully received -> CLOSED
+  requests.push({ id:'REQ-0001', requestedBy:'M. Arjun', txnDate:'2026-12-08', site:'ST-SKCL',
+    remarks:'Slab pour at SKCL Square', status:'APPROVED', items:[{code:'CEM-001',qty:200,approvedQty:200},{code:'STL-012',qty:800,approvedQty:800}],
+    createdAt:'2026-12-08 09:10', reviewedBy:'R. Suresh', reviewedAt:'2026-12-08 11:30', transferId:'TR-0001' });
+  transfers.push({ id:'TR-0001', docType:'DC', docNo:'501', txnDate:'2026-12-09', from:'WH-MAIN', to:'ST-SKCL',
+    remarks:'Approved from request REQ-0001', status:'PENDING', items:[{code:'CEM-001',qty:200},{code:'STL-012',qty:800}],
+    createdBy:'R. Suresh', createdAt:'2026-12-08 11:30', dispatchedBy:'R. Suresh', dispatchedAt:'2026-12-09 08:15' });
+  mv({code:'CEM-001',qty:200,from:'WH-MAIN',to:'TRANSIT',type:'DISPATCH',ref:'TR-0001',txnDate:'2026-12-09'});
+  mv({code:'STL-012',qty:800,from:'WH-MAIN',to:'TRANSIT',type:'DISPATCH',ref:'TR-0001',txnDate:'2026-12-09'});
+  receipts.push({ id:'RC-0001', transferId:'TR-0001', receiptNo:'GRN-0001', receivedBy:'M. Arjun',
+    txnDate:'2026-12-10', confirmedAt:'2026-12-10 16:40', remarks:'All received in good condition',
+    items:[{code:'CEM-001',accepted:200,damaged:0,short:0},{code:'STL-012',accepted:800,damaged:0,short:0}] });
+  mv({code:'CEM-001',qty:200,from:'TRANSIT',to:'ST-SKCL',type:'RECEIPT',ref:'TR-0001',txnDate:'2026-12-10',person:'M. Arjun'});
+  mv({code:'STL-012',qty:800,from:'TRANSIT',to:'ST-SKCL',type:'RECEIPT',ref:'TR-0001',txnDate:'2026-12-10',person:'M. Arjun'});
+
+  // 2) REQ-0002 -> TR-0002 (DC-502) -> dispatched, NOT yet received -> PENDING
+  requests.push({ id:'REQ-0002', requestedBy:'S. Ganesan', txnDate:'2026-12-12', site:'ST-NEWRY',
+    remarks:'Block work — Newry Apartments', status:'APPROVED', items:[{code:'BLK-006',qty:300,approvedQty:300},{code:'RMC-025',qty:8,approvedQty:8}],
+    createdAt:'2026-12-12 10:00', reviewedBy:'R. Suresh', reviewedAt:'2026-12-12 12:15', transferId:'TR-0002' });
+  transfers.push({ id:'TR-0002', docType:'DC', docNo:'502', txnDate:'2026-12-13', from:'WH-MAIN', to:'ST-NEWRY',
+    remarks:'Approved from request REQ-0002', status:'PENDING', items:[{code:'BLK-006',qty:300},{code:'RMC-025',qty:8}],
+    createdBy:'R. Suresh', createdAt:'2026-12-12 12:15', dispatchedBy:'R. Suresh', dispatchedAt:'2026-12-13 09:00' });
+  mv({code:'BLK-006',qty:300,from:'WH-MAIN',to:'TRANSIT',type:'DISPATCH',ref:'TR-0002',txnDate:'2026-12-13'});
+  mv({code:'RMC-025',qty:8,from:'WH-MAIN',to:'TRANSIT',type:'DISPATCH',ref:'TR-0002',txnDate:'2026-12-13'});
+
+  // 3) TR-0003 (DC-503) -> partial receipt with damage + short -> PARTIAL
+  transfers.push({ id:'TR-0003', docType:'DC', docNo:'503', txnDate:'2026-12-14', from:'WH-MAIN', to:'ST-ASHOK',
+    remarks:'Column reinforcement — Ashok Leyland', status:'PENDING', items:[{code:'STL-016',qty:500}],
+    createdBy:'R. Suresh', createdAt:'2026-12-14 08:30', dispatchedBy:'R. Suresh', dispatchedAt:'2026-12-14 09:20' });
+  mv({code:'STL-016',qty:500,from:'WH-MAIN',to:'TRANSIT',type:'DISPATCH',ref:'TR-0003',txnDate:'2026-12-14'});
+  receipts.push({ id:'RC-0002', transferId:'TR-0003', receiptNo:'GRN-0002', receivedBy:'V. Kumar',
+    txnDate:'2026-12-15', confirmedAt:'2026-12-15 15:05', remarks:'20 kg bent/rusted; 20 kg short — driver to confirm',
+    items:[{code:'STL-016',accepted:460,damaged:20,short:20}] });
+  mv({code:'STL-016',qty:460,from:'TRANSIT',to:'ST-ASHOK',type:'RECEIPT',ref:'TR-0003',txnDate:'2026-12-15',person:'V. Kumar'});
+  mv({code:'STL-016',qty:20,from:'TRANSIT',to:'DAMAGED',type:'DAMAGE',ref:'TR-0003',txnDate:'2026-12-15',person:'V. Kumar'});
+  // short 20 stays in TRANSIT (outstanding) until resolved
+
+  // 3b) replacement order auto-raised for the damaged STL-016 — PENDING approval
+  requests.push({ id:'REQ-0003', requestedBy:'V. Kumar', txnDate:'2026-12-15', site:'ST-ASHOK',
+    remarks:'Replacement for damage / shortfall on TR-0003', status:'PENDING', items:[{code:'STL-016',qty:20}],
+    createdAt:'2026-12-15 15:05', fromReceipt:'RC-0002', fromTransfer:'TR-0003' });
+
+  // 4) REQ-0004 fresh request awaiting approval -> Store approval inbox
+  requests.push({ id:'REQ-0004', requestedBy:'A. Fathima', txnDate:'2026-12-16', site:'ST-HEBBAL',
+    remarks:'New crew mobilising at Hebbal', status:'PENDING', items:[{code:'SCF-001',qty:100},{code:'SFT-001',qty:20}],
+    createdAt:'2026-12-16 08:45' });
+
+  return { requests, transfers, receipts, movements };
+}
+const TT_SEED = buildTransferSeed();
+
 const SEED: InventoryState = {
-  movements: [].concat(buildOpeningMovements(), RECENT_MOVEMENTS),
+  movements: [].concat(buildOpeningMovements(), RECENT_MOVEMENTS, TT_SEED.movements),
   reservations: RESERVATIONS.slice(),
   purchaseOrders: PURCHASE_ORDERS.slice(),
   items: ITEMS.slice(),
   locations: LOCATIONS.slice(),
   vendors: VENDORS.slice(),
+  requests: TT_SEED.requests,
+  transfers: TT_SEED.transfers,
+  receipts: TT_SEED.receipts,
 };

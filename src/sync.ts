@@ -19,8 +19,8 @@
    ============================================================ */
 'use strict';
 
-const SYNC_BUILD = '44';
-const SYNC_SCRIPTS = ['data', 'jcr-data', 'app', 'tender', 'procure', 'billing'];
+const SYNC_BUILD = '46';
+const SYNC_SCRIPTS = ['data', 'jcr-data', 'app', 'tender', 'procure', 'billing', 'transfer'];
 /** must match the *_LS keys in the app and STORE_KEYS on the server */
 const SYNC_KEYS = ['qualtech-inv-v3', 'qualtech-jcr-v3', 'qualtech-tender-v2', 'qualtech-mr-v1', 'qualtech-billing-v2'];
 
