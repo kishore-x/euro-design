@@ -2,13 +2,14 @@
   "name": "qualtech-os",
   "version": "1.0.0",
   "private": true,
-  "description": "Qualtech Engineers — inventory / ERP dashboard",
+  "description": "Qualtech Engineers \u2014 inventory / ERP dashboard",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p server/tsconfig.json",
     "start": "npm run build && node --disable-warning=ExperimentalWarning server/server.ts",
-    "dev": "tsc -p tsconfig.json && (tsc -p tsconfig.json --watch --preserveWatchOutput & node --disable-warning=ExperimentalWarning --watch server/server.ts)"
+    "dev": "tsc -p tsconfig.json && (tsc -p tsconfig.json --watch --preserveWatchOutput & node --disable-warning=ExperimentalWarning --watch server/server.ts)",
+    "build:web": "node build-web.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

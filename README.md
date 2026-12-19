@@ -69,3 +69,12 @@ The app has five data blocks: inventory, job cost, tenders, procurement and bill
 GET /api/stores        → { "<key>": { version, data, updatedAt } }
 PUT /api/stores/<key>  { baseVersion, data } → 200 { version } | 409 { version, data }
 ```
+
+## Deployment
+
+The app is split in two:
+
+- **Frontend** (`index.html`, `css/`, compiled `js/`): static files on Vercel. `npm run build:web` writes them to `web/`. `vercel.json` forwards `/api/*` to the API, and `middleware.ts` asks for the `QT_PASSWORD` set in the Vercel project.
+- **API** (`server/`): runs in Docker on an EC2 VM behind Caddy (HTTPS), with the SQLite file on a Docker volume. The image holds only `server/`, so the VM serves no frontend. A nightly backup (`scripts/backup.sh`) keeps 7 days of copies.
+
+Every push to `main` runs the checks, then deploys the API to the VM through AWS SSM (`.github/workflows/ci-cd.yml`, `scripts/deploy.sh`). The deploy waits for `/api/health` and rolls back to the previous commit if the new one never turns healthy.

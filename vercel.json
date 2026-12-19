@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://13-236-197-145.sslip.io/api/:path*" }
+  ]
+}
