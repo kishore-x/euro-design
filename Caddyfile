@@ -1,0 +1,14 @@
+{$DOMAIN} {
+	encode gzip
+
+	# Public health probe for CI: asks the app's own /api/health, adding the app password on the server side.
+	@health path /health
+	handle @health {
+		rewrite * /api/health
+		reverse_proxy app:3000 {
+			header_up Authorization "Basic {$HEALTH_BASIC}"
+		}
+	}
+
+	reverse_proxy app:3000
+}
