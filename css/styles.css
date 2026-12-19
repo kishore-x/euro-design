@@ -1,5 +1,5 @@
 :root{
-  --blue:#2563eb; --blue-d:#1d4ed8; --blue-l:#eef3fd; --blue-l2:#d7e4fb;
+  --blue:#C0392B; --blue-d:#A32C20; --blue-l:#fbece9; --blue-l2:#f0cbc4;
   --navy:#0f2a4a;
   --ink:#0f2039; --text:#243244; --muted:#5b6b7f; --dim:#9aa7b6;
   --bg:#f6f8fb; --surface:#ffffff; --line:#e4e9f0; --line2:#eef1f6;
@@ -930,7 +930,7 @@ tr.t-cmp>td{background:var(--blue-l)!important}
    dashboard. Applied app-wide. Last block wins.
    ============================================================ */
 :root{
-  --blue:#1e3f6f; --blue-d:#152f55; --blue-l:#eaeff7; --blue-l2:#c7d6ea;
+  --blue:#C0392B; --blue-d:#A32C20; --blue-l:#fbece9; --blue-l2:#f0cbc4;
   --ink:#10233d; --text:#2b3a4e; --muted:#657387; --dim:#9aa6b5;
   --bg:#f5f7fa; --surface:#ffffff; --line:#e6ebf1; --line2:#eef2f6;
   --navy1:#102844; --navy2:#0a1b30; --radius:10px;
@@ -939,9 +939,10 @@ tr.t-cmp>td{background:var(--blue-l)!important}
 
 /* ---------- dark navy sidebar ---------- */
 .sidebar{width:252px;background:linear-gradient(185deg,var(--navy1),var(--navy2));border-right:0;color:#c3cdda}
-.logo{padding:22px 20px 18px}
+.logo{padding:20px 16px 16px}
 .logo b{color:#fff;font-weight:800;letter-spacing:-.01em}
 .logo svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.logo-img{display:block;width:100%;max-width:210px;height:auto;background:transparent;border-radius:0;padding:4px 2px;box-shadow:none}
 .nav{padding:8px 12px}
 .nav-item{color:#aab6c6;font-weight:500;border-radius:9px;padding:10px 13px;position:relative}
 .nav-item svg{color:#8795a8}
@@ -1060,7 +1061,7 @@ tr.t-cmp>td{background:var(--blue-l)!important}
    DARK THEME
    ============================================================ */
 [data-theme="dark"]{
-  --blue:#4f8cff; --blue-d:#3b74e8; --blue-l:rgba(79,140,255,.15); --blue-l2:rgba(79,140,255,.34);
+  --blue:#e36a5b; --blue-d:#cf5244; --blue-l:rgba(227,106,91,.15); --blue-l2:rgba(227,106,91,.34);
   --ink:#f3f6fb; --text:#ccd6e4; --muted:#8a99b2; --dim:#64748c;
   --bg:#0a111e; --surface:#111a2b; --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.055);
   --green:#34d399; --green-bg:rgba(52,211,153,.15); --amber:#e0a54a; --amber-bg:rgba(224,165,74,.16);
@@ -1356,3 +1357,38 @@ tr.t-cmp>td{background:var(--blue-l)!important}
 .tt-empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);padding:48px 20px;text-align:center}
 .tt-mh-ic{display:grid;place-items:center}
 @media print{.no-print,.sidebar,.topbar,.tt-bar,.tt-tabs{display:none!important}}
+
+/* ============================================================
+   b=48 — EURO DESIIGNS red theme + light sidebar (logo merges
+   with the background). Accent tokens are already red above;
+   this block recolours the sidebar from dark navy to light so
+   the colour logo reads cleanly and blends with the rail, and
+   switches the KPI "projects" accent to brand red. Last wins.
+   ============================================================ */
+.sidebar{background:#ffffff;border-right:1px solid var(--line);color:var(--muted)}
+[data-theme="dark"] .sidebar{background:#0f1726;border-right:1px solid var(--line);color:var(--dim)}
+.logo{padding:22px 18px 14px}
+/* light mode: transparent logo merges with the white rail (set above).
+   dark mode: the colour logo's red/grey text sinks into the dark rail,
+   so give it a clean white chip for legibility. */
+[data-theme="dark"] .logo-img{background:#fff;border-radius:12px;padding:11px 13px}
+[data-theme="dark"] .logo{padding:18px 16px 14px}
+/* nav — light rail, solid red active pill, no blue accent bar */
+.nav-item{color:var(--text);font-weight:500}
+.nav-item svg{color:var(--muted)}
+.nav-item:hover{background:var(--blue-l);color:var(--blue-d)}
+.nav-item:hover svg{color:var(--blue)}
+.nav-item.active{background:var(--blue);color:#fff;font-weight:600}
+.nav-item.active svg{color:#fff}
+.nav-item.active::before{display:none}
+[data-theme="dark"] .nav-item{color:var(--text)}
+[data-theme="dark"] .nav-item svg{color:var(--muted)}
+[data-theme="dark"] .nav-item.active,[data-theme="dark"] .nav-item.active svg{color:#fff}
+/* quick-access (if ever rendered) on the light rail */
+.side-quick{border-top:1px solid var(--line)}
+.sq-head,.sq-head span{color:var(--muted)}
+.sq-item{color:var(--text)} .sq-item svg{color:var(--muted)}
+.sq-item:hover{background:var(--blue-l);color:var(--blue-d)} .sq-item:hover svg{color:var(--blue)}
+/* KPI "projects" accent → brand red (others keep their semantic hues) */
+.ov-kpi.k-proj{--accent:#C0392B}
+[data-theme="dark"] .ov-kpi.k-proj{--accent:#e36a5b}

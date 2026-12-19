@@ -112,7 +112,7 @@ function renderSidebar(){
   const nav=[['dashboard','Dashboard'],['action','Action Center'],['tracking','Tracking'],['tenders','Bidding'],['projects','Projects'],['procurement','Procurement'],['inventory','Inventory'],['jobcost','Job Costs'],['billing','Connected Documents'],['vendors','Vendors'],['reports','Reports'],['settings','Settings']];
   const ac=alertCount();
   document.getElementById('sidebar').innerHTML=`
-    <div class="logo">${svg(IC.logo,36)}<b>Qualtech<br>Engineers Pvt. Ltd.</b></div>
+    <div class="logo"><img class="logo-img" src="css/ed-logo.png?b=48" alt="Euro Desiigns — Construction & Interior"></div>
     <nav class="nav">${nav.map(n=>`<button class="nav-item ${view===n[0]?'active':''}" onclick="go('${n[0]}')">${svg(IC[n[0]]||IC.dashboard)} ${n[1]}${n[0]==='action'&&ac?`<span class="nav-badge">${ac>99?'99+':ac}</span>`:''}</button>`).join('')}</nav>`;
 }
 function renderTopbar(){
@@ -1591,7 +1591,7 @@ function dashboardHTML(){
   </div>
 
   <div class="ov-kpis">
-    ${kpi(IC.projects,'Active Projects',projs.length,'Ongoing construction &amp; fabrication','projects','k-proj',SP_UP,'#4f8cff',20,'up')}
+    ${kpi(IC.projects,'Active Projects',projs.length,'Ongoing construction &amp; fabrication','projects','k-proj',SP_UP,'#C0392B',20,'up')}
     ${kpi(IC.billing,'Contract Value',M(totCV),'Total awarded value','projects','k-contract',SP_UP,'#34d399',12,'up')}
     ${kpi(IC.inventory,'Inventory Value',M(invVal),'Current stock value','inventory','k-inv',SP_DN,'#a78bfa',-5,'down')}
     ${kpi(IC.billing,'Outstanding',M(outstanding),'Pending receivables','billing','k-out',SP_UP,'#e0a54a',18,'amber')}

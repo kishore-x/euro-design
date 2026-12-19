@@ -7,7 +7,7 @@
      TRANSIT           -> dispatched, not yet received
    ============================================================ */
 
-const COMPANY = { name: 'Qualtech Engineers Pvt. Ltd.', tagline: 'Engineering Excellence. Built to Last.', user: 'R. Suresh', role: 'Project Director' };
+const COMPANY = { name: 'Euro Desiigns', tagline: 'Construction & Interior', user: 'R. Suresh', role: 'Project Director' };
 
 const CATEGORIES = ['Cement','Steel','Concrete','Block','Shuttering','Scaffolding','Safety Equipment','Aggregate','Electrical','Plumbing','Finishing','Container','Equipment'];
 
