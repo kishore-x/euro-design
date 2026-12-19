@@ -51,16 +51,16 @@ function tSeedTender(){
     id:'TDR-001', name:'Coastal Grove Villas — Phase 1', client:'Coastal Grove Estates LLP',
     clientContact:'projects@coastalgrove.in · +91 98400 11223', clientRef:'CGE/TNDR/2026/07',
     desc:'Construction of 12 premium villas with common amenities, Phase 1 civil package.',
-    receivedDate:'2026-10-05', deadline:'2026-11-10', owner:COMPANY.user, status:'Estimation in Progress',
-    estValue:48000000, siteAddress:'ECR, Kanathur, Chennai', expStart:'2026-12-15', expFinish:'2027-12-31',
+    receivedDate:'2026-12-05', deadline:'2026-12-28', owner:COMPANY.user, status:'Estimation in Progress',
+    estValue:48000000, siteAddress:'ECR, Kanathur, Chennai', expStart:'2027-02-14', expFinish:'2028-03-01',
     tenderType:'Open — Lump Sum', specialConditions:'LD 0.5%/week, retention 5%, defect liability 12 months.',
     notes:'Strong repeat-client relationship; prioritise competitive RCC rates.',
     boq, quotes:tSeedQuotes(), pricing:{overheadPct:7, contingencyPct:3, markupPct:12, taxPct:18},
     versions:[], submittedValue:null, submittedDate:null,
-    docs:[{id:'DOC-1',name:'CGE-Tender-Notice.pdf',type:'Tender notice',at:'2026-10-05T09:00:00Z'},{id:'DOC-2',name:'Architectural-Drawings-R2.pdf',type:'Drawing',at:'2026-10-06T10:00:00Z'},{id:'DOC-3',name:'BOQ-CoastalGrove-R1.xlsx',type:'BOQ',at:'2026-10-06T10:05:00Z'}], approvals:[],
-    history:[{at:'2026-10-05T09:00:00Z', by:COMPANY.user, from:'', to:'Draft', note:'Tender received & logged'},
-             {at:'2026-10-07T11:00:00Z', by:COMPANY.user, from:'Draft', to:'Under Review', note:'Initial scope review'},
-             {at:'2026-10-09T15:00:00Z', by:COMPANY.user, from:'Under Review', to:'Estimation in Progress', note:'BOQ estimation started'}],
+    docs:[{id:'DOC-1',name:'CGE-Tender-Notice.pdf',type:'Tender notice',at:'2026-12-05T09:00:00Z'},{id:'DOC-2',name:'Architectural-Drawings-R2.pdf',type:'Drawing',at:'2026-12-06T10:00:00Z'},{id:'DOC-3',name:'BOQ-CoastalGrove-R1.xlsx',type:'BOQ',at:'2026-12-06T10:05:00Z'}], approvals:[],
+    history:[{at:'2026-12-05T09:00:00Z', by:COMPANY.user, from:'', to:'Draft', note:'Tender received & logged'},
+             {at:'2026-12-07T11:00:00Z', by:COMPANY.user, from:'Draft', to:'Under Review', note:'Initial scope review'},
+             {at:'2026-12-09T15:00:00Z', by:COMPANY.user, from:'Under Review', to:'Estimation in Progress', note:'BOQ estimation started'}],
     projectId:null, jobCode:null, awardDate:null, acceptedValue:null, archived:false
   };
 }
@@ -84,37 +84,37 @@ function tExtraSeedTenders(){
   return [
     { id:'TDR-002', name:'Riverside Tech Park — Structural Package', client:'Riverside Infra Developers',
       clientContact:'tenders@riverside.co.in', clientRef:'RIV/2026/ST-14', desc:'RCC frame & structural works for a 2-tower IT park.',
-      receivedDate:'2026-09-20', deadline:'2026-10-28', owner:COMPANY.user, status:'Submitted',
-      estValue:92000000, siteAddress:'OMR, Navalur, Chennai', expStart:'2026-11-20', expFinish:'2028-03-31',
+      receivedDate:'2026-11-08', deadline:'2026-12-16', owner:COMPANY.user, status:'Submitted',
+      estValue:92000000, siteAddress:'OMR, Navalur, Chennai', expStart:'2027-01-08', expFinish:'2028-05-19',
       tenderType:'Limited — Item Rate', specialConditions:'Retention 7.5%, mobilisation advance 10%.', notes:'Competitive; two other L1 bidders expected.',
       boq:[ tBoqLine('1',pick(2,'RCC Work'),'Cum',4200,{matRate:6300,labRate:1450}), tBoqLine('2',pick(1,'Steel'),'MT',980,{matRate:67500,labRate:3800}), tBoqLine('3',pick(0,'Excavation'),'Cum',6500,{matRate:0,labRate:165,subRate:55}) ],
       quotes:[ {id:'QT-1',vendorId:'V-02',item:'TMT Bar 16mm',unit:'MT',price:67500,validity:'7 days',delivery:'12 days',terms:'Net 15',selected:true},
                {id:'QT-2',vendorId:'V-03',item:'Ready Mix Concrete M30',unit:'Cum',price:6380,validity:'30 days',delivery:'On call',terms:'Net 30',selected:true} ],
-      pricing:{overheadPct:8, contingencyPct:2.5, markupPct:11, taxPct:18}, versions:[{ver:1,at:'2026-10-26T12:00:00Z',by:COMPANY.user,direct:0,totalCost:0,bidValue:98500000,profit:0,margin:0,note:'SUBMITTED · Riverside-Bid.pdf'}],
-      submittedValue:98500000, submittedDate:'2026-10-26', docs:[{id:'DOC-1',name:'Riverside-Bid.pdf',type:'Submitted proposal',at:'2026-10-26T12:00:00Z'}], approvals:[{at:'2026-10-24T10:00:00Z',by:COMPANY.user,decision:'Approved',note:'Approved at 11% markup'}],
-      history:[h('2026-09-20T09:00:00Z','','Draft','Received'),h('2026-10-01T09:00:00Z','Draft','Estimation in Progress','Estimation'),h('2026-10-24T10:00:00Z','Estimation in Progress','Approved for Submission','Approved'),h('2026-10-26T12:00:00Z','Approved for Submission','Submitted','Bid submitted ₹9.85 Cr')],
+      pricing:{overheadPct:8, contingencyPct:2.5, markupPct:11, taxPct:18}, versions:[{ver:1,at:'2026-12-14T12:00:00Z',by:COMPANY.user,direct:0,totalCost:0,bidValue:98500000,profit:0,margin:0,note:'SUBMITTED · Riverside-Bid.pdf'}],
+      submittedValue:98500000, submittedDate:'2026-12-14', docs:[{id:'DOC-1',name:'Riverside-Bid.pdf',type:'Submitted proposal',at:'2026-12-14T12:00:00Z'}], approvals:[{at:'2026-12-12T10:00:00Z',by:COMPANY.user,decision:'Approved',note:'Approved at 11% markup'}],
+      history:[h('2026-11-08T09:00:00Z','','Draft','Received'),h('2026-11-19T09:00:00Z','Draft','Estimation in Progress','Estimation'),h('2026-12-12T10:00:00Z','Estimation in Progress','Approved for Submission','Approved'),h('2026-12-14T12:00:00Z','Approved for Submission','Submitted','Bid submitted ₹9.85 Cr')],
       projectId:null, jobCode:null, awardDate:null, acceptedValue:null, archived:false },
     { id:'TDR-003', name:'Green Meadows Township — Internal Roads', client:'Green Meadows Housing Society',
       clientContact:'secretary@greenmeadows.org', clientRef:'GM/ROADS/26', desc:'WMM + bituminous roads, storm-water drains, 3.2 km internal network.',
-      receivedDate:'2026-10-12', deadline:'2026-11-18', owner:COMPANY.user, status:'Awaiting Approval',
-      estValue:36000000, siteAddress:'Sriperumbudur, Kanchipuram', expStart:'2026-12-01', expFinish:'2027-08-31',
+      receivedDate:'2026-11-12', deadline:'2026-12-19', owner:COMPANY.user, status:'Awaiting Approval',
+      estValue:36000000, siteAddress:'Sriperumbudur, Kanchipuram', expStart:'2027-01-01', expFinish:'2027-10-01',
       tenderType:'Open — Lump Sum', specialConditions:'Defect liability 24 months on roads.', notes:'Margin-sensitive society client.',
       boq:[ tBoqLine('1',pick(0,'Excavation'),'Cum',3800,{matRate:0,labRate:150,subRate:70}), tBoqLine('2',pick(4,'WMM/Sub-base'),'Cum',2600,{matRate:1850,labRate:240,eqpRate:180}) ],
       quotes:[ {id:'QT-1',vendorId:'V-05',item:'20mm Aggregate',unit:'Cum',price:1480,validity:'30 days',delivery:'5 days',terms:'Net 30',selected:false} ],
       pricing:{overheadPct:6, contingencyPct:4, markupPct:10, taxPct:18}, versions:[],
       submittedValue:null, submittedDate:null, docs:[], approvals:[],
-      history:[h('2026-10-12T09:00:00Z','','Draft','Received'),h('2026-10-15T09:00:00Z','Draft','Estimation in Progress','Estimation started'),h('2026-10-22T09:00:00Z','Estimation in Progress','Awaiting Approval','Submitted for approval')],
+      history:[h('2026-11-12T09:00:00Z','','Draft','Received'),h('2026-11-15T09:00:00Z','Draft','Estimation in Progress','Estimation started'),h('2026-11-22T09:00:00Z','Estimation in Progress','Awaiting Approval','Submitted for approval')],
       projectId:null, jobCode:null, awardDate:null, acceptedValue:null, archived:false },
     { id:'TDR-004', name:'Harbour Logistics Warehouse — Civil', client:'Harbour Logistics Pvt Ltd',
       clientContact:'projects@harbourlog.in', clientRef:'HL/WH/2026', desc:'PEB foundation, flooring & civil works for a 1.2 lakh sqft warehouse.',
-      receivedDate:'2026-08-15', deadline:'2026-09-25', owner:COMPANY.user, status:'Lost',
+      receivedDate:'2026-09-10', deadline:'2026-10-21', owner:COMPANY.user, status:'Lost',
       estValue:54000000, siteAddress:'Ennore Port Road, Chennai', expStart:'', expFinish:'',
       tenderType:'Limited — Item Rate', specialConditions:'', notes:'Lost to L1 by ~4%; revisit relationship.',
       boq:[ tBoqLine('1',pick(2,'RCC Work'),'Cum',2100,{matRate:6150,labRate:1380}), tBoqLine('2',pick(5,'Flooring'),'Sqm',42000,{matRate:780,labRate:160}) ],
       quotes:[], pricing:{overheadPct:7, contingencyPct:3, markupPct:9, taxPct:18},
-      versions:[{ver:1,at:'2026-09-24T12:00:00Z',by:COMPANY.user,direct:0,totalCost:0,bidValue:56800000,profit:0,margin:0,note:'SUBMITTED'}],
-      submittedValue:56800000, submittedDate:'2026-09-24', docs:[], approvals:[{at:'2026-09-22T10:00:00Z',by:COMPANY.user,decision:'Approved',note:''}],
-      history:[h('2026-08-15T09:00:00Z','','Draft','Received'),h('2026-09-24T12:00:00Z','Approved for Submission','Submitted','Bid submitted'),h('2026-10-10T09:00:00Z','Submitted','Lost','Lost to L1 by ~4%')],
+      versions:[{ver:1,at:'2026-10-20T12:00:00Z',by:COMPANY.user,direct:0,totalCost:0,bidValue:56800000,profit:0,margin:0,note:'SUBMITTED'}],
+      submittedValue:56800000, submittedDate:'2026-10-20', docs:[], approvals:[{at:'2026-10-18T10:00:00Z',by:COMPANY.user,decision:'Approved',note:''}],
+      history:[h('2026-09-10T09:00:00Z','','Draft','Received'),h('2026-10-20T12:00:00Z','Approved for Submission','Submitted','Bid submitted'),h('2026-11-05T09:00:00Z','Submitted','Lost','Lost to L1 by ~4%')],
       projectId:null, jobCode:null, awardDate:null, acceptedValue:null, archived:false },
     { id:'TDR-005', name:'Lakeside Commercial Tower — Structural Package', client:'Lakeside Developers',
       clientContact:'tenders@lakesidedev.in', clientRef:'LD/OMR/2026-11', desc:'RCC frame &amp; structural works for a 2-tower commercial complex, OMR.',
@@ -237,7 +237,11 @@ function d3TimeAgo(iso){ const s=(Date.now()-new Date(iso).getTime())/1000; if(s
 function d3ActLabel(h){ if(h.to==='Submitted') return 'Tender submitted'; if(h.to==='Won') return 'Tender won'; if(h.to==='Lost') return 'Tender lost'; if(h.from==='') return 'Tender created'; return 'Moved to '+h.to; }
 const D3_BANNER_IMG='https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=70';
 function tenderDashboard(){
-  const ts=TDR.tenders.filter(t=>!t.archived);
+  const allTs=TDR.tenders.filter(t=>!t.archived);
+  // the period tabs (This Month / 3 / 6 months) filter every figure on the dashboard by the tender's received month
+  const _n=new Date(nowDate()); const _first=new Date(_n.getFullYear(),_n.getMonth()-(tbPeriod-1),1);
+  const _from=_first.getFullYear()+'-'+String(_first.getMonth()+1).padStart(2,'0');
+  const ts=allTs.filter(t=>(t.receivedDate||'').slice(0,7)>=_from);
   const by=s=>ts.filter(t=>t.status===s).length;
   const estimating=ts.filter(t=>['Under Review','Estimation in Progress'].includes(t.status)).length;
   const submittedVal=ts.filter(t=>t.submittedValue).reduce((s,t)=>s+(+t.submittedValue||0),0);
@@ -250,8 +254,8 @@ function tenderDashboard(){
   // trend: submitted bid value (₹ Cr) by month over the selected window, ending this month
   const now=new Date(nowDate()); const months=[];
   for(let i=tbPeriod-1;i>=0;i--){ const dt=new Date(now.getFullYear(),now.getMonth()-i,1); const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
-    const val=ts.filter(t=>(t.submittedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.submittedValue||0),0)
-            + ts.filter(t=>!t.submittedDate && (t.receivedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.estValue||0),0);
+    const val=allTs.filter(t=>(t.submittedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.submittedValue||0),0)
+            + allTs.filter(t=>!t.submittedDate && (t.receivedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.estValue||0),0);
     months.push({label:TB_MON[dt.getMonth()], value:+(val/1e7).toFixed(2)}); }
   // donut: status mix
   const donutDefs=([['Draft',by('Draft'),'#1e3a8a'],['Under Estimation',estimating,'#1d4ed8'],['Pending Approval',by('Awaiting Approval'),'#2563eb'],['Approved',by('Approved for Submission'),'#3b82f6'],['Submitted',by('Submitted'),'#60a5fa'],['In Negotiation',by('Under Negotiation'),'#93c5fd'],['Won',won,'#16a34a'],['Lost',lost,'#bfdbfe']] as [string, number, string][]).filter(d=>d[1]>0);
@@ -266,7 +270,7 @@ function tenderDashboard(){
   // month keys for trend
   const pad=n=>String(n).padStart(2,'0'); const mk=(y,m)=>y+'-'+pad(m+1);
   const thisKey=mk(now.getFullYear(),now.getMonth()); const lmd=new Date(now.getFullYear(),now.getMonth()-1,1); const lastKey=mk(lmd.getFullYear(),lmd.getMonth());
-  const mcount=(filt,key)=>ts.filter(t=>filt(t)&&(t.receivedDate||'').slice(0,7)===key).length;
+  const mcount=(filt,key)=>allTs.filter(t=>filt(t)&&(t.receivedDate||'').slice(0,7)===key).length;
   const metrics=[
     ['Total Tenders',TBI.file,ts.length,()=>true,'all'],
     ['Draft',TBI.pencil,by('Draft'),t=>t.status==='Draft','Draft'],
@@ -277,7 +281,7 @@ function tenderDashboard(){
     ['Won',TBI.trophy,won,t=>t.status==='Won','Won'],
     ['Lost',TBI.xcircle,lost,t=>t.status==='Lost','Lost'] ];
   // pipeline trend: this window vs previous window
-  const monthVal=key=>ts.filter(t=>(t.submittedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.submittedValue||0),0)+ts.filter(t=>!t.submittedDate&&(t.receivedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.estValue||0),0);
+  const monthVal=key=>allTs.filter(t=>(t.submittedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.submittedValue||0),0)+allTs.filter(t=>!t.submittedDate&&(t.receivedDate||'').slice(0,7)===key).reduce((s,t)=>s+(+t.estValue||0),0);
   let curWin=0,prevWin=0;
   for(let i=0;i<tbPeriod;i++){ const dt=new Date(now.getFullYear(),now.getMonth()-i,1); curWin+=monthVal(mk(dt.getFullYear(),dt.getMonth())); }
   for(let i=tbPeriod;i<2*tbPeriod;i++){ const dt=new Date(now.getFullYear(),now.getMonth()-i,1); prevWin+=monthVal(mk(dt.getFullYear(),dt.getMonth())); }
@@ -317,7 +321,7 @@ function tenderDashboard(){
       <div class="d3-charts">
         <div class="panel db-card">
           <div class="db-ch"><div><div class="db-ch-t"><span class="db-no sm">02</span><span class="db-rule sm"></span>Bid pipeline value</div><div class="db-ch-s">Total submitted bid value and conversion trend.</div></div>
-            <div class="tb-pl-sel">Last ${tbPeriod} months ${svg(IC.chev)}</div></div>
+            <div class="tb-pl-sel">${tbPeriod===1?"This month":"Last "+tbPeriod+" months"} ${svg(IC.chev)}</div></div>
           <div class="d3-pl-figure"><div class="db-pl-big">${jcMoney(submittedVal)}</div><div class="d3-pl-trend ${pipeUp?'up':'dn'}">${pipeUp?'↑':'↓'} ${Math.abs(pipePct)}% <small>vs last ${tbPeriod} months</small></div></div>
           ${tbBarChart(months)}
         </div>

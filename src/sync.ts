@@ -19,7 +19,7 @@
    ============================================================ */
 'use strict';
 
-const SYNC_BUILD = '52';
+const SYNC_BUILD = '53';
 const QT_PW_LS = 'qualtech-pw';
 declare var QT_DEMO_PW: string | undefined;
 function qtAuth(pw?: string): Record<string, string> {
