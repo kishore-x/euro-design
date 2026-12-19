@@ -19,7 +19,14 @@
    ============================================================ */
 'use strict';
 
-const SYNC_BUILD = '50';
+const SYNC_BUILD = '51';
+const QT_PW_LS = 'qualtech-pw';
+declare var QT_DEMO_PW: string | undefined;
+function qtAuth(pw?: string): Record<string, string> {
+  let p = pw;
+  if (p === undefined) { try { p = localStorage.getItem(QT_PW_LS) || ''; } catch { p = ''; } }
+  return p ? { Authorization: 'Basic ' + btoa(':' + p) } : {};
+}
 const SYNC_SCRIPTS = ['data', 'jcr-data', 'app', 'tender', 'procure', 'billing', 'transfer'];
 /** must match the *_LS keys in the app and STORE_KEYS on the server */
 const SYNC_KEYS = ['qualtech-inv-v3', 'qualtech-jcr-v3', 'qualtech-tender-v2', 'qualtech-mr-v1', 'qualtech-billing-v2'];
@@ -64,7 +71,7 @@ async function syncFlush(key: string) {
   try {
     const res = await fetch('api/stores/' + encodeURIComponent(key), {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...qtAuth() },
       body: JSON.stringify({ baseVersion: syncVersions[key] || 0, data }),
     });
     if (res.status === 409) {
@@ -105,7 +112,8 @@ async function syncPull(): Promise<boolean> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 4000);
   try {
-    const res = await fetch('api/stores', { signal: ctl.signal, cache: 'no-store' });
+    const res = await fetch('api/stores', { signal: ctl.signal, cache: 'no-store', headers: qtAuth() });
+    if (res.status === 401) { try { localStorage.removeItem(QT_PW_LS); localStorage.removeItem(QT_USER_LS); } catch {} location.reload(); return false; }
     if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return false;
     const stores: Record<string, { version: number; data: unknown }> = await res.json();
     for (const key of SYNC_KEYS) {
@@ -151,7 +159,7 @@ function syncUploadMissing() {
 }
 
 
-/* ---------- demo sign-in: pick a user, one click, no password (the site password already gates access) ---------- */
+/* ---------- sign-in page: password + one click per demo user ---------- */
 const QT_USERS = [
   { name: 'R. Suresh',    role: 'Project Director',   note: 'Full overview of projects, tenders and stock' },
   { name: 'Anitha Rajan', role: 'Estimation Manager', note: 'Tenders, BOQ pricing and quotations' },
@@ -162,25 +170,38 @@ const QT_USER_LS = 'qualtech-user';
 function qtInitials(n: string) { return n.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase(); }
 function qtApplyUser(u: { name: string; role: string }) { COMPANY.user = u.name; COMPANY.role = u.role; }
 function qtSignOut() { try { localStorage.removeItem(QT_USER_LS); } catch {} location.reload(); }
-function qtSignIn(i: number) {
-  const u = QT_USERS[i];
-  try { localStorage.setItem(QT_USER_LS, JSON.stringify(u)); } catch {}
-  qtApplyUser(u);
+let qtAfterLogin: () => void = () => {};
+async function qtSignIn(i: number) {
+  const err = document.getElementById('qt-err')!;
+  const pw = (document.getElementById('qt-pw') as HTMLInputElement).value;
+  err.textContent = '';
+  if (!pw) { err.textContent = 'Enter the password first.'; return; }
+  let ok = location.protocol === 'file:';
+  if (!ok) {
+    try { const r = await fetch('api/health', { headers: qtAuth(pw), cache: 'no-store' }); ok = r.ok; if (!ok && r.status !== 401) ok = true; }
+    catch { ok = true; /* server unreachable: fall back to local mode */ }
+  }
+  if (!ok) { err.textContent = 'Wrong password. Try again.'; return; }
+  try { localStorage.setItem(QT_PW_LS, pw); localStorage.setItem(QT_USER_LS, JSON.stringify(QT_USERS[i])); } catch {}
   document.getElementById('qt-login')?.remove();
   qtAfterLogin();
 }
-let qtAfterLogin: () => void = () => {};
 function qtLoginGate(next: () => void) {
-  let saved: { name: string; role: string } | null = null;
-  try { saved = JSON.parse(localStorage.getItem(QT_USER_LS) || 'null'); } catch {}
-  if (saved && QT_USERS.some(u => u.name === saved!.name)) { qtApplyUser(saved); return next(); }
+  let saved: { name: string; role: string } | null = null, pw = '';
+  try { saved = JSON.parse(localStorage.getItem(QT_USER_LS) || 'null'); pw = localStorage.getItem(QT_PW_LS) || ''; } catch {}
+  if (saved && pw && QT_USERS.some(u => u.name === saved!.name)) return next();
   qtAfterLogin = next;
   const st = document.createElement('style');
   st.textContent = `#qt-login{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
   #qt-login .box{width:100%;max-width:560px;text-align:center}
   #qt-login img{height:64px;margin-bottom:22px}
   #qt-login h1{font-size:24px;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
-  #qt-login p.s{color:var(--muted);margin-bottom:24px}
+  #qt-login p.s{color:var(--muted);margin-bottom:20px}
+  #qt-login .pw{display:block;text-align:left;margin:0 auto 18px;max-width:560px}
+  #qt-login .pw span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  #qt-login .pw input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
+  #qt-login .pw input:focus{outline:none;border-color:var(--blue)}
+  #qt-err{color:var(--red);font-size:13px;min-height:18px;margin:-8px 0 10px;text-align:left}
   #qt-login .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   #qt-login button{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
   #qt-login button:hover,#qt-login button:focus-visible{border-color:var(--blue);box-shadow:var(--shadow-lg);outline:none}
@@ -191,19 +212,25 @@ function qtLoginGate(next: () => void) {
   #qt-login .f{margin-top:18px;color:var(--dim);font-size:12px}
   @media(max-width:520px){#qt-login .grid{grid-template-columns:1fr}}`;
   document.head.appendChild(st);
+  const demo = typeof QT_DEMO_PW === 'string' ? QT_DEMO_PW : '';
   const d = document.createElement('div');
   d.id = 'qt-login';
   d.innerHTML = `<div class="box"><img src="css/ed-logo.png" alt="Euro Desiigns">
-    <h1>Sign in to Euro Desiigns</h1><p class="s">Choose a user to continue</p>
+    <h1>Sign in to Euro Desiigns</h1><p class="s">Enter the password, then choose a user to continue</p>
+    <label class="pw"><span>Password</span><input id="qt-pw" type="text" autocomplete="off" value="${demo.replace(/"/g, '&quot;')}" placeholder="Demo password"></label>
+    <div id="qt-err" role="alert"></div>
     <div class="grid">${QT_USERS.map((u, i) => `<button type="button" onclick="qtSignIn(${i})"><span class="av">${qtInitials(u.name)}</span><span><b>${u.name}</b><span class="r">${u.role}</span><small>${u.note}</small></span></button>`).join('')}</div>
-    <div class="f">Demo environment: one click signs you in.</div></div>`;
+    <div class="f">Demo environment: click a user to sign in.</div></div>`;
   document.body.appendChild(d);
 }
 
-syncPull().then(ok => {
+qtLoginGate(() => syncPull().then(ok => {
   syncMode = ok ? 'server' : 'local';
   syncLoadScripts(() => {
-    const start = () => { if (syncMode === 'server') syncUploadMissing(); qtLoginGate(() => { boot(); syncSetStatus('saved'); }); };
+    const start = () => {
+      try { qtApplyUser(JSON.parse(localStorage.getItem(QT_USER_LS) || 'null') || QT_USERS[0]); } catch { qtApplyUser(QT_USERS[0]); }
+      boot(); syncSetStatus('saved'); if (syncMode === 'server') syncUploadMissing();
+    };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   });
-});
+}));

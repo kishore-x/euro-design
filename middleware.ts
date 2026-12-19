@@ -1,11 +1,10 @@
 /* ============================================================
-   Vercel Routing Middleware — password gate for the whole site.
+   Vercel Routing Middleware — password gate for the API.
+   The app shell (HTML/JS/CSS) is public and shows its own sign-in page.
 
-   If QT_PASSWORD is set in the Vercel project, every request
-   (the app, its scripts, and the /api endpoints) must carry
-   HTTP Basic auth with that password. The browser shows a native
-   login box once, then remembers it for the session — the same
-   behaviour as the local Node server.
+   If QT_PASSWORD is set in the Vercel project, every /api request
+   must carry HTTP Basic auth with that password. The sign-in page
+   sends it with each call.
 
    If QT_PASSWORD is NOT set, the site is open (nothing to gate).
 
@@ -14,8 +13,8 @@
    ============================================================ */
 
 export const config = {
-  // gate everything except Vercel internals and the favicon
-  matcher: '/((?!_vercel/|favicon.ico).*)',
+  // only the API is gated; the app shell is public
+  matcher: '/api/:path*',
 };
 
 export default function middleware(request: Request): Response | undefined {
