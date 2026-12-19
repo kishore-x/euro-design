@@ -19,7 +19,7 @@
    ============================================================ */
 'use strict';
 
-const SYNC_BUILD = '51';
+const SYNC_BUILD = '52';
 const QT_PW_LS = 'qualtech-pw';
 declare var QT_DEMO_PW: string | undefined;
 function qtAuth(pw?: string): Record<string, string> {
@@ -160,28 +160,37 @@ function syncUploadMissing() {
 
 
 /* ---------- sign-in page: password + one click per demo user ---------- */
-const QT_USERS = [
-  { name: 'R. Suresh',    role: 'Project Director',   note: 'Full overview of projects, tenders and stock' },
-  { name: 'Anitha Rajan', role: 'Estimation Manager', note: 'Tenders, BOQ pricing and quotations' },
-  { name: 'M. Karthik',   role: 'Procurement Lead',   note: 'Material requests, vendors and purchase orders' },
-  { name: 'S. Murugan',   role: 'Site Engineer',      note: 'Site stock, transfers and job cost entries' },
+const QT_USERS: { username: string; name: string; role: string; note: string }[] = [
+  { username: 'suresh', name: 'R. Suresh',    role: 'Project Director',   note: 'Full overview of projects, tenders and stock' },
+  { username: 'anitha', name: 'Anitha Rajan', role: 'Estimation Manager', note: 'Tenders, BOQ pricing and quotations' },
+  { username: 'karthik', name: 'M. Karthik',   role: 'Procurement Lead',   note: 'Material requests, vendors and purchase orders' },
+  { username: 'murugan', name: 'S. Murugan',   role: 'Site Engineer',      note: 'Site stock, transfers and job cost entries' },
 ];
 const QT_USER_LS = 'qualtech-user';
 function qtInitials(n: string) { return n.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase(); }
 function qtApplyUser(u: { name: string; role: string }) { COMPANY.user = u.name; COMPANY.role = u.role; }
 function qtSignOut() { try { localStorage.removeItem(QT_USER_LS); } catch {} location.reload(); }
 let qtAfterLogin: () => void = () => {};
-async function qtSignIn(i: number) {
+function qtFindUser(q: string) {
+  const k = q.trim().toLowerCase();
+  return QT_USERS.findIndex(u => u.username === k || u.name.toLowerCase() === k);
+}
+async function qtSubmit(ev?: Event, quick?: number) {
+  if (ev) ev.preventDefault();
+  const un = document.getElementById('qt-user') as HTMLInputElement, pwEl = document.getElementById('qt-pw') as HTMLInputElement;
   const err = document.getElementById('qt-err')!;
-  const pw = (document.getElementById('qt-pw') as HTMLInputElement).value;
+  if (quick !== undefined) { un.value = QT_USERS[quick].username; if (!pwEl.value) pwEl.value = (typeof QT_DEMO_PW === 'string' ? QT_DEMO_PW : ''); }
   err.textContent = '';
-  if (!pw) { err.textContent = 'Enter the password first.'; return; }
+  const i = qtFindUser(un.value), pw = pwEl.value;
+  if (!un.value.trim()) { err.textContent = 'Enter your username.'; un.focus(); return; }
+  if (i < 0) { err.textContent = 'Unknown username. Try: ' + QT_USERS.map(u => u.username).join(', '); un.focus(); return; }
+  if (!pw) { err.textContent = 'Enter your password.'; pwEl.focus(); return; }
   let ok = location.protocol === 'file:';
   if (!ok) {
-    try { const r = await fetch('api/health', { headers: qtAuth(pw), cache: 'no-store' }); ok = r.ok; if (!ok && r.status !== 401) ok = true; }
-    catch { ok = true; /* server unreachable: fall back to local mode */ }
+    try { const r = await fetch('api/health', { headers: qtAuth(pw), cache: 'no-store' }); ok = r.status !== 401; }
+    catch { ok = true; /* server unreachable: local mode */ }
   }
-  if (!ok) { err.textContent = 'Wrong password. Try again.'; return; }
+  if (!ok) { err.textContent = 'Wrong password. Try again.'; pwEl.select(); return; }
   try { localStorage.setItem(QT_PW_LS, pw); localStorage.setItem(QT_USER_LS, JSON.stringify(QT_USERS[i])); } catch {}
   document.getElementById('qt-login')?.remove();
   qtAfterLogin();
@@ -193,34 +202,39 @@ function qtLoginGate(next: () => void) {
   qtAfterLogin = next;
   const st = document.createElement('style');
   st.textContent = `#qt-login{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-  #qt-login .box{width:100%;max-width:560px;text-align:center}
-  #qt-login img{height:64px;margin-bottom:22px}
-  #qt-login h1{font-size:24px;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
+  #qt-login .box{width:100%;max-width:420px;text-align:center}
+  #qt-login img{height:60px;margin-bottom:18px}
+  #qt-login h1{font-size:22px;color:var(--ink);letter-spacing:-.02em;margin-bottom:4px}
   #qt-login p.s{color:var(--muted);margin-bottom:20px}
-  #qt-login .pw{display:block;text-align:left;margin:0 auto 18px;max-width:560px}
-  #qt-login .pw span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
-  #qt-login .pw input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
-  #qt-login .pw input:focus{outline:none;border-color:var(--blue)}
-  #qt-err{color:var(--red);font-size:13px;min-height:18px;margin:-8px 0 10px;text-align:left}
-  #qt-login .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  #qt-login button{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
-  #qt-login button:hover,#qt-login button:focus-visible{border-color:var(--blue);box-shadow:var(--shadow-lg);outline:none}
-  #qt-login .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
-  #qt-login b{display:block;color:var(--ink);font-size:14px}
-  #qt-login .r{display:block;color:var(--blue);font-size:12px;font-weight:600;margin:1px 0 3px}
-  #qt-login small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
-  #qt-login .f{margin-top:18px;color:var(--dim);font-size:12px}
-  @media(max-width:520px){#qt-login .grid{grid-template-columns:1fr}}`;
+  #qt-login form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);text-align:left}
+  #qt-login label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  #qt-login input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink);margin-bottom:14px}
+  #qt-login input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+  #qt-err{color:var(--red);font-size:13px;min-height:18px;margin:-4px 0 8px}
+  #qt-login .go{width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  #qt-login .go:hover{background:var(--blue-d)}
+  #qt-login .q{margin:22px 0 10px;font-size:12px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+  #qt-login .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #qt-login .card{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:border-color .15s,box-shadow .15s;font:inherit}
+  #qt-login .card:hover,#qt-login .card:focus-visible{border-color:var(--blue);box-shadow:var(--shadow-lg);outline:none}
+  #qt-login .av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+  #qt-login .card b{display:block;color:var(--ink);font-size:13px;white-space:nowrap}
+  #qt-login .r{display:block;color:var(--blue);font-size:11.5px;font-weight:600}
+  @media(max-width:460px){#qt-login .grid{grid-template-columns:1fr}}`;
   document.head.appendChild(st);
   const demo = typeof QT_DEMO_PW === 'string' ? QT_DEMO_PW : '';
   const d = document.createElement('div');
   d.id = 'qt-login';
   d.innerHTML = `<div class="box"><img src="css/ed-logo.png" alt="Euro Desiigns">
-    <h1>Sign in to Euro Desiigns</h1><p class="s">Enter the password, then choose a user to continue</p>
-    <label class="pw"><span>Password</span><input id="qt-pw" type="text" autocomplete="off" value="${demo.replace(/"/g, '&quot;')}" placeholder="Demo password"></label>
-    <div id="qt-err" role="alert"></div>
-    <div class="grid">${QT_USERS.map((u, i) => `<button type="button" onclick="qtSignIn(${i})"><span class="av">${qtInitials(u.name)}</span><span><b>${u.name}</b><span class="r">${u.role}</span><small>${u.note}</small></span></button>`).join('')}</div>
-    <div class="f">Demo environment: click a user to sign in.</div></div>`;
+    <h1>Sign in to Euro Desiigns</h1><p class="s">Enter your username and password</p>
+    <form id="qt-form" onsubmit="qtSubmit(event)" autocomplete="off">
+      <label for="qt-user">Username</label><input id="qt-user" placeholder="e.g. suresh" autocomplete="username" autofocus>
+      <label for="qt-pw">Password</label><input id="qt-pw" type="password" autocomplete="current-password" value="${demo.replace(/"/g, '&quot;')}">
+      <div id="qt-err" role="alert"></div>
+      <button class="go" type="submit">Sign in</button>
+    </form>
+    <div class="q">Quick sign-in (demo users)</div>
+    <div class="grid">${QT_USERS.map((u, i) => `<button type="button" class="card" onclick="qtSubmit(undefined, ${i})"><span class="av">${qtInitials(u.name)}</span><span><b>${u.name}</b><span class="r">${u.role}</span></span></button>`).join('')}</div></div>`;
   document.body.appendChild(d);
 }
 

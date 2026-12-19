@@ -1392,3 +1392,13 @@ tr.t-cmp>td{background:var(--blue-l)!important}
 /* KPI "projects" accent → brand red (others keep their semantic hues) */
 .ov-kpi.k-proj{--accent:#C0392B}
 [data-theme="dark"] .ov-kpi.k-proj{--accent:#e36a5b}
+
+/* ---------- topbar user chip (fixes wrapped name, squashed initials, oversized icon) ---------- */
+.user{white-space:nowrap;flex:none;cursor:default}
+.user .avatar{flex:none;min-width:38px;letter-spacing:.02em}
+.user .u{display:flex;flex-direction:column;gap:2px}
+.user .u b{display:block;line-height:1.15}
+.user .u span{display:block;line-height:1.15}
+.user .signout{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer;transition:.14s}
+.user .signout:hover{color:var(--blue);border-color:var(--blue)}
+.user .signout svg{width:16px;height:16px}
