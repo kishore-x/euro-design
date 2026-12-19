@@ -6,3 +6,5 @@ js/
 data/
 
 web/
+.vercel
+.env*

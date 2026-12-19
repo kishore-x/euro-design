@@ -19,7 +19,7 @@
    ============================================================ */
 'use strict';
 
-const SYNC_BUILD = '49';
+const SYNC_BUILD = '50';
 const SYNC_SCRIPTS = ['data', 'jcr-data', 'app', 'tender', 'procure', 'billing', 'transfer'];
 /** must match the *_LS keys in the app and STORE_KEYS on the server */
 const SYNC_KEYS = ['qualtech-inv-v3', 'qualtech-jcr-v3', 'qualtech-tender-v2', 'qualtech-mr-v1', 'qualtech-billing-v2'];
@@ -150,10 +150,60 @@ function syncUploadMissing() {
   Object.keys(syncPending).forEach(syncFlush);
 }
 
+
+/* ---------- demo sign-in: pick a user, one click, no password (the site password already gates access) ---------- */
+const QT_USERS = [
+  { name: 'R. Suresh',    role: 'Project Director',   note: 'Full overview of projects, tenders and stock' },
+  { name: 'Anitha Rajan', role: 'Estimation Manager', note: 'Tenders, BOQ pricing and quotations' },
+  { name: 'M. Karthik',   role: 'Procurement Lead',   note: 'Material requests, vendors and purchase orders' },
+  { name: 'S. Murugan',   role: 'Site Engineer',      note: 'Site stock, transfers and job cost entries' },
+];
+const QT_USER_LS = 'qualtech-user';
+function qtInitials(n: string) { return n.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase(); }
+function qtApplyUser(u: { name: string; role: string }) { COMPANY.user = u.name; COMPANY.role = u.role; }
+function qtSignOut() { try { localStorage.removeItem(QT_USER_LS); } catch {} location.reload(); }
+function qtSignIn(i: number) {
+  const u = QT_USERS[i];
+  try { localStorage.setItem(QT_USER_LS, JSON.stringify(u)); } catch {}
+  qtApplyUser(u);
+  document.getElementById('qt-login')?.remove();
+  qtAfterLogin();
+}
+let qtAfterLogin: () => void = () => {};
+function qtLoginGate(next: () => void) {
+  let saved: { name: string; role: string } | null = null;
+  try { saved = JSON.parse(localStorage.getItem(QT_USER_LS) || 'null'); } catch {}
+  if (saved && QT_USERS.some(u => u.name === saved!.name)) { qtApplyUser(saved); return next(); }
+  qtAfterLogin = next;
+  const st = document.createElement('style');
+  st.textContent = `#qt-login{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+  #qt-login .box{width:100%;max-width:560px;text-align:center}
+  #qt-login img{height:64px;margin-bottom:22px}
+  #qt-login h1{font-size:24px;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
+  #qt-login p.s{color:var(--muted);margin-bottom:24px}
+  #qt-login .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #qt-login button{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+  #qt-login button:hover,#qt-login button:focus-visible{border-color:var(--blue);box-shadow:var(--shadow-lg);outline:none}
+  #qt-login .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  #qt-login b{display:block;color:var(--ink);font-size:14px}
+  #qt-login .r{display:block;color:var(--blue);font-size:12px;font-weight:600;margin:1px 0 3px}
+  #qt-login small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+  #qt-login .f{margin-top:18px;color:var(--dim);font-size:12px}
+  @media(max-width:520px){#qt-login .grid{grid-template-columns:1fr}}`;
+  document.head.appendChild(st);
+  const d = document.createElement('div');
+  d.id = 'qt-login';
+  d.innerHTML = `<div class="box"><img src="css/ed-logo.png" alt="Euro Desiigns">
+    <h1>Sign in to Euro Desiigns</h1><p class="s">Choose a user to continue</p>
+    <div class="grid">${QT_USERS.map((u, i) => `<button type="button" onclick="qtSignIn(${i})"><span class="av">${qtInitials(u.name)}</span><span><b>${u.name}</b><span class="r">${u.role}</span><small>${u.note}</small></span></button>`).join('')}</div>
+    <div class="f">Demo environment: one click signs you in.</div></div>`;
+  document.body.appendChild(d);
+}
+
 syncPull().then(ok => {
   syncMode = ok ? 'server' : 'local';
   syncLoadScripts(() => {
-    const start = () => { boot(); syncSetStatus('saved'); if (syncMode === 'server') syncUploadMissing(); };
+    const start = () => { if (syncMode === 'server') syncUploadMissing(); qtLoginGate(() => { boot(); syncSetStatus('saved'); }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   });
 });

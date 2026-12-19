@@ -121,7 +121,7 @@ function renderTopbar(){
     <div class="tb-right">
       <button class="bell" title="Toggle light / dark" onclick="toggleTheme()">${svg(document.documentElement.getAttribute('data-theme')==='dark'?ICsun:ICmoon)}</button>
       <button class="bell" title="Action Center" onclick="go('action')">${(()=>{const c=alertCount();return c?`<span class="bell-count">${c>99?'99+':c}</span>`:'';})()}${svg(IC.bell)}</button>
-      <div class="user"><div class="avatar">RS</div><div class="u"><b>${COMPANY.user}</b><span>${COMPANY.role}</span></div>${svg(IC.chev)}</div>
+      <div class="user" title="Sign out" style="cursor:pointer" onclick="qtSignOut()"><div class="avatar">${qtInitials(COMPANY.user)}</div><div class="u"><b>${COMPANY.user}</b><span>${COMPANY.role}</span></div>${svg(IC.chev)}</div>
     </div>`;
 }
 function go(v){ view=v; page=1; renderSidebar(); renderView(); window.scrollTo(0,0); }
